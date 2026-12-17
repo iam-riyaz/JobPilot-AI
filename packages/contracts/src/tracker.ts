@@ -89,7 +89,21 @@ export type Operations = {
   listings: number;
   latest: string | null;
   queues: { _id: string; count: number }[];
+  http: { requests: number; errors: number; aborted: number };
+  depths:
+    | {
+        name: string;
+        waiting: number;
+        active: number;
+        delayed: number;
+        failed: number;
+      }[]
+    | null;
   usage: {
+    meanMs: number | null;
+    estimatedUsd: number;
+    priced: number;
+    failureRate: number | null;
     attempts: number;
     failures: number;
     tokens: number;

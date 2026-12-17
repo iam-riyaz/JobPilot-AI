@@ -51,6 +51,11 @@ await test("account lifecycle and tenant isolation", async (t) => {
     await post("/auth/complete", { token, password }).expect(401);
     const res = await post("/auth/login", { email, password }).expect(200);
     const c = String(res.headers["set-cookie"]);
+    assert.match(c, /^__Host-/);
+    assert.doesNotMatch(c, /Domain=/i);
+    assert.ok(res.headers["strict-transport-security"]);
+    assert.ok(res.headers["content-security-policy"]);
+    assert.equal(res.headers["cache-control"], "no-store");
     assert.match(c, /HttpOnly; Secure; SameSite=Lax/);
     return { email, cookie: c.split(";")[0]! };
   }
@@ -369,6 +374,8 @@ await test("account lifecycle and tenant isolation", async (t) => {
       .updateOne({ email: b.email }, { $set: { role: "admin" } });
     const ops = await get("/admin/operations", b.cookie).expect(200);
     assert.equal(ops.body.data.mongo, true);
+    assert.equal(ops.body.data.depths.length, 3);
+    assert.ok(ops.body.data.http.requests > 0);
     assert.doesNotMatch(
       ops.text,
       /Confidential note|Synthetic developer|@example.org/,
@@ -462,6 +469,21 @@ await test("account lifecycle and tenant isolation", async (t) => {
   await get("/me", b.cookie).expect(401);
 });
 
+import axe from "axe-core";
+async function audit(page: import("playwright").Page) {
+  await page.addScriptTag({ content: axe.source });
+  const violations = await page.evaluate(async () =>
+    (
+      await (window as unknown as { axe: typeof axe }).axe.run({
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+        },
+      })
+    ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+  );
+  assert.deepEqual(violations, []);
+}
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 import { once } from "node:events";
@@ -526,6 +548,7 @@ await test("browser verifies mailbox, signs in and logs out", async (t) => {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/Password ·/).fill(secret);
   await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL(origin + "/account", { timeout: 20000 });
   await page.getByText(email).waitFor();
   await page.getByRole("link", { name: "Discover jobs" }).click();
   await page.getByRole("button", { name: "Load synthetic demo" }).click();
@@ -585,6 +608,7 @@ await test("browser verifies mailbox, signs in and logs out", async (t) => {
     page.once("dialog", (dialog) => void dialog.accept());
     await page.getByRole("button", { name: "Confirm and save" }).click();
     await page.getByText(/Saved version/).waitFor();
+    await audit(page);
     assert.ok(
       await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     );
@@ -607,6 +631,7 @@ await test("browser verifies mailbox, signs in and logs out", async (t) => {
     await dialog.getByRole("button", { name: "Save application" }).click();
     await page.getByText("Application saved.").waitFor();
     await page.getByText(/1 follow-up due/).waitFor();
+    await audit(page);
     const menu = page.getByLabel("Stage for Product engineer at Example Labs");
     await page.setViewportSize({ width: 1366, height: 920 });
     await page
@@ -669,6 +694,7 @@ await test("browser verifies mailbox, signs in and logs out", async (t) => {
     assert.equal((await download).suggestedFilename(), "applications.csv");
     await page.getByRole("link", { name: "Analytics", exact: true }).click();
     await page.getByText("100.0%").waitFor();
+    await audit(page);
     await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByLabel("Monthly AI attempt limit").fill("0");
     await page.getByRole("button", { name: "Save preferences" }).click();

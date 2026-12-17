@@ -22,11 +22,19 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm deps:up
+      - run: node --test tests/recovery.ts
       - run: AI_QUEUE_TEST=1 pnpm test:ai
       - run: pnpm test:resumes
       - run: pnpm test:discovery
       - run: pnpm test:match
       - run: pnpm test:auth
       - run: pnpm test:e2e
+      - name: Check responsive layouts and accessibility
+        run: |
+          pnpm --filter @jobpilot/web exec vite preview --host 127.0.0.1 --port 4280 --strictPort &
+          preview=$!
+          trap 'kill "$preview" || true' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4280/ -o /dev/null
+          UI_ORIGIN=http://127.0.0.1:4280 pnpm test:design
       - if: always()
         run: docker compose down

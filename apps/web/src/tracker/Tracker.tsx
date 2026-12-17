@@ -901,7 +901,33 @@ function Admin() {
         </section>
         <Bars title="Processing and failures" items={d.queues} />
         <section className="panel">
+          <h2>HTTP · this process</h2>
+          <p>
+            {d.http.requests} requests · {d.http.errors} server errors ·{" "}
+            {d.http.aborted} interrupted
+          </p>
+          <h2>Live queues</h2>
+          {d.depths?.map((q) => (
+            <p key={q.name}>
+              {q.name} · {q.waiting} waiting · {q.active} active · {q.delayed}{" "}
+              delayed · {q.failed} retained failures
+            </p>
+          )) ?? <p>Queue counts unavailable</p>}
           <h2>AI usage · last 24 hours</h2>
+          <p>
+            {d.usage.meanMs === null ? "—" : Math.round(d.usage.meanMs) + " ms"}{" "}
+            mean latency ·{" "}
+            {d.usage.failureRate === null
+              ? "—"
+              : (100 * d.usage.failureRate).toFixed(1) + "%"}{" "}
+            failed
+          </p>
+          <p>
+            {d.usage.priced
+              ? "$" + d.usage.estimatedUsd.toFixed(5)
+              : "Unavailable"}{" "}
+            estimated cost across {d.usage.priced} priced attempts
+          </p>
           <p>
             {d.usage.attempts} attempts · {d.usage.failures} failures
           </p>

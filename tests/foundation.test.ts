@@ -41,11 +41,38 @@ describe("contracts", () => {
     ])
       expect(environment.safeParse({ ...local, ...patch }).success).toBe(false);
   });
+  it("enforces transport policy at runtime independently of preflight", () => {
+    const valid = {
+      NODE_ENV: "production",
+      MONGO_URL: "mongodb+srv://cluster.example/jobs",
+      REDIS_URL: "rediss://cache.example",
+    };
+    expect(environment.safeParse(valid).success).toBe(true);
+    for (const opts of [
+      "?tlsInsecure=true",
+      "?tlsAllowInvalidHostnames=true",
+      "?%74ls=false",
+      "?ssl=0",
+    ])
+      expect(
+        environment.safeParse({ ...valid, MONGO_URL: valid.MONGO_URL + opts })
+          .success,
+      ).toBe(false);
+    expect(
+      environment.safeParse({
+        ...valid,
+        REDIS_URL: valid.REDIS_URL + "?tls=false",
+      }).success,
+    ).toBe(false);
+  });
   it("redacts sensitive log fields and excludes request content", async () => {
     const stream = new PassThrough();
     const log = logger("info", stream);
     log.info({
       req: { headers: { authorization: "sensitive", cookie: "sensitive" } },
+      GEMINI_API_KEY: "sensitive",
+      GOOGLE_CLIENT_SECRET: "sensitive",
+      RESEND_API_KEY: "sensitive",
       password: "sensitive",
       token: "sensitive",
       body: "sensitive",

@@ -4,6 +4,23 @@ import { pino } from "pino";
 export * from "./services.js";
 const integer = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
+export const atlasUrl = z
+  .url({ protocol: /^mongodb\+srv$/ })
+  .refine((value) => {
+    const u = URL.parse(value);
+    if (!u?.hostname) return false;
+    return (
+      /^\/[\w-]+$/.test(u.pathname) &&
+      ![...u.searchParams].some(
+        ([key, v]) =>
+          (/^(tls|ssl)$/i.test(key) && v.toLowerCase() !== "true") ||
+          (/^(tlsinsecure|tlsallowinvalidcertificates|tlsallowinvalidhostnames)$/i.test(
+            key,
+          ) &&
+            v.toLowerCase() !== "false"),
+      )
+    );
+  });
 export const environment = z
   .object({
     NODE_ENV: z
@@ -23,8 +40,8 @@ export const environment = z
     (c) =>
       c.NODE_ENV !== "production" ||
       (c.REDIS_URL.startsWith("rediss://") &&
-        c.MONGO_URL.startsWith("mongodb+srv://") &&
-        !/[?&](tls|ssl)=false/i.test(c.MONGO_URL)),
+        atlasUrl.safeParse(c.MONGO_URL).success &&
+        !c.REDIS_URL.includes("?")),
     "Production requires Atlas SRV and Redis TLS",
   );
 export type Config = z.output<typeof environment>;
@@ -50,6 +67,14 @@ const sensitive = [
   "accessToken",
   "refreshToken",
   "apiKey",
+  "GEMINI_API_KEY",
+  "GOOGLE_CLIENT_SECRET",
+  "RESEND_API_KEY",
+  "id_token",
+  "access_token",
+  "refresh_token",
+  "Cookie",
+  "Authorization",
   "secret",
   "MONGO_URL",
   "REDIS_URL",

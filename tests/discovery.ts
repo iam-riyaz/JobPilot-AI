@@ -51,7 +51,8 @@ async function evaluate(live: boolean) {
       ? process.env.TEST_ATLAS_URL!
       : "mongodb://127.0.0.1:27017/?directConnection=true",
   );
-  if (live) assert.equal(uri.protocol, "mongodb+srv:");
+  if (live)
+    (await import("../packages/config/dist/index.js")).atlasUrl.parse(uri.href);
   uri.pathname = "/eval_" + crypto.randomUUID().replaceAll("-", "");
   const svc = services(
     environment.parse({
@@ -295,6 +296,8 @@ async function evaluate(live: boolean) {
           precision: precision / n,
           recall: recall / n,
           mrr: mrr / n,
+          p50Ms: times.sort((a, b) => a - b)[Math.ceil(n * 0.5) - 1],
+          p95Ms: times[Math.ceil(n * 0.95) - 1],
           meanMs: times.reduce((a, b) => a + b) / n,
         }),
       );
@@ -303,7 +306,8 @@ async function evaluate(live: boolean) {
     assert.equal((await discover(db, ai, owner, {})).hits.length, 0);
     await syncEvidence(svc.mongo, owner, false);
   } finally {
-    await svc.mongo.dropDatabase();
+    if (svc.mongo.name === uri.pathname.slice(1))
+      await svc.mongo.dropDatabase();
     await svc.close();
   }
 }

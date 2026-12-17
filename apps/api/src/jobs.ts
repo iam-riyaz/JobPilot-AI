@@ -15,7 +15,7 @@ import {
   embedding,
   settings,
 } from "@jobpilot/ai";
-import type { services } from "@jobpilot/config";
+import { logger, type services } from "@jobpilot/config";
 import { AppError } from "./app.js";
 
 export async function jobs(
@@ -41,10 +41,17 @@ export async function jobs(
   if (env.DISCOVERY_AI === "true") {
     const provider = new Gemini(env.GEMINI_API_KEY ?? "");
     const config = settings.parse(env);
-    await provider.check(embedding);
-    if (config.AI_GENERATION_MODEL)
-      await provider.check(config.AI_GENERATION_MODEL);
-    ai = discoveryAI(db, provider, config);
+    try {
+      await provider.check(embedding);
+      if (config.AI_GENERATION_MODEL)
+        await provider.check(config.AI_GENERATION_MODEL);
+      ai = discoveryAI(db, provider, config);
+    } catch {
+      logger("error").error(
+        { service: "api", code: "MODEL_CHECK_FAILED" },
+        "Discovery AI disabled until restart",
+      );
+    }
   }
   matching(router, db, ai, env, actor, ok, limit);
   router.get("/jobs", (_, res) =>

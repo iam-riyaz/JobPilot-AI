@@ -47,6 +47,8 @@ export function createApp(
   security?: express.Router,
 ): express.Express {
   const app = express();
+  const counters = { requests: 0, errors: 0, aborted: 0 };
+  app.locals.counters = counters;
   app.disable("x-powered-by");
   app.use(helmet());
   app.use((req, res, next) => {
@@ -66,6 +68,9 @@ export function createApp(
     res.once("close", () => {
       clearTimeout(timeout);
       controller.abort();
+      counters.requests++;
+      if (!res.writableFinished) counters.aborted++;
+      else if (res.statusCode >= 500) counters.errors++;
       log.info(
         {
           requestId,
@@ -115,7 +120,13 @@ export function createApp(
     );
   });
   api.get("/openapi.json", (_req, res) => res.json(document));
-  if (security) api.use(security);
+  if (security)
+    api.use(async (_req, res, next) => {
+      const available = await isReady().catch(() => false);
+      if (res.destroyed || res.headersSent) return;
+      if (!available) throw new AppError("UNAVAILABLE");
+      next();
+    }, security);
   app.use("/api/v1", api);
   app.use((_req, _res, next) => next(new AppError("NOT_FOUND")));
   const handle: ErrorRequestHandler = (error: unknown, _req, res, _next) => {

@@ -202,6 +202,22 @@ await test("timeout, concurrency, cancellation and quota", async () => {
     /QUOTA/,
   );
 });
+await test("persistent provider rate limiting stops at three calls", async () => {
+  let calls = 0;
+  const engine = new Engine(
+    {
+      ...fake,
+      async generate() {
+        calls++;
+        throw { status: 429 };
+      },
+    },
+    access,
+    cfg,
+  );
+  await assert.rejects(engine.run(task), /UNAVAILABLE/);
+  assert.equal(calls, 3);
+});
 await test("bounded transient retry and accounting", async () => {
   let calls = 0;
   await new Engine(
@@ -326,11 +342,32 @@ await test("official SDK serializes schema, instruction boundary, stream and emb
   assert.ok(out.text);
   assert.match(payloads[0]!, /responseJsonSchema/);
   assert.match(payloads[0]!, /systemInstruction/);
+  const sdkFetch = globalThis.fetch;
   let streamed = "";
   await engine.run(task, (s) => {
     streamed = s;
   });
   assert.equal(streamed, out.text);
+  globalThis.fetch = async () =>
+    new Response(
+      "data: " +
+        JSON.stringify({
+          modelVersion: model,
+          candidates: [
+            { content: { role: "model", parts: [{ text: '{"ids":[0]}' }] } },
+          ],
+        }) +
+        "\n\n",
+      { headers: { "Content-Type": "text/event-stream" } },
+    );
+  let leaked = false;
+  await assert.rejects(
+    engine.run(task, () => {
+      leaked = true;
+    }),
+  );
+  assert.equal(leaked, false);
+  globalThis.fetch = sdkFetch;
   const result = await engine.run({ ...task, operation: "embed" });
   assert.equal(result.vector?.length, 768);
   assert.match(payloads.at(-1)!, /outputDimensionality/);

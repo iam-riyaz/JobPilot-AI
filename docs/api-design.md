@@ -62,3 +62,7 @@ See [implemented private discovery endpoints](discovery.md#api-and-ranking) for 
 See [compatibility actions](compatibility.md#data-authorization-and-ai) for authenticated analysis, AI review and saved selections.
 
 See [application, analytics, privacy and operations APIs](tracker.md#api-and-persistence) for the implemented tracker contract.
+
+## Implemented operational telemetry
+
+GET /api/v1/admin/operations requires an active admin session. The response adds http counters (requests, errors, aborted), depths (name, waiting, active, delayed, failed) and 24-hour usage (attempts, failures, metered, tokens, priced, estimatedUsd, meanMs, failureRate). A null rate or mean means no samples. A null depths field indicates unavailable telemetry. Treat estimatedUsd as unavailable when priced is zero. See [operations](operations-runbook.md) for scope and reset semantics. Dependency-gated routes can return the standard UNAVAILABLE envelope with HTTP 503. Liveness remains independent.

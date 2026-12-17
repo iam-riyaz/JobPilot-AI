@@ -71,3 +71,7 @@ Open Discover jobs → Analyze resume. See [rubric, evidence review, versioning 
 ## Applications and analytics
 
 Open Account → Application tracker. See [tracking, analytics formulas, privacy and operations](docs/tracker.md).
+
+## Operational validation
+
+See the [testing report](docs/testing-report.md), [performance report](docs/performance-report.md), [security review](docs/security-review.md) and [operations runbook](docs/operations-runbook.md). After starting local dependencies, run `pnpm test:recovery` for connection fault injection and `pnpm benchmark` for the local synthetic HTTP baseline. Use an isolated development environment.

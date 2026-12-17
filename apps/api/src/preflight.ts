@@ -2,22 +2,8 @@ import { settings, approvedFeed } from "@jobpilot/ai";
 import { environment } from "@jobpilot/config";
 import { z } from "zod";
 
-export const atlasUrl = z
-  .url({ protocol: /^mongodb\+srv$/ })
-  .refine((value) => {
-    const u = new URL(value);
-    return (
-      /^\/[\w-]+$/.test(u.pathname) &&
-      ![...u.searchParams].some(
-        ([key, v]) =>
-          (/^(tls|ssl)$/i.test(key) && v.toLowerCase() !== "true") ||
-          (/^(tlsinsecure|tlsallowinvalidcertificates|tlsallowinvalidhostnames)$/i.test(
-            key,
-          ) &&
-            v.toLowerCase() !== "false"),
-      )
-    );
-  });
+import { atlasUrl } from "@jobpilot/config";
+export { atlasUrl };
 export function preflight(env: NodeJS.ProcessEnv, mode: string) {
   const problems = new Set<string>();
   function check(schema: z.ZodType) {

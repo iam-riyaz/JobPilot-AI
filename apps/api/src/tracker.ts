@@ -509,6 +509,28 @@ export async function tracker(
         { maxTimeMS: 4000 },
       )
       .toArray();
+    const depths = await Promise.all(
+      [
+        "resume-v1-" + db.databaseName,
+        "discovery-" + db.databaseName,
+        "jobpilot-ai-v1",
+      ].map(async (queue, i) => {
+        const key = "bull:" + queue + ":";
+        const [waiting, active, delayed, failed] = await Promise.all([
+          redis.llen(key + "wait"),
+          redis.llen(key + "active"),
+          redis.zcard(key + "delayed"),
+          redis.zcard(key + "failed"),
+        ]);
+        return {
+          name: ["Resume", "Discovery", "AI"][i],
+          waiting,
+          active,
+          delayed,
+          failed,
+        };
+      }),
+    ).catch(() => null);
     const [usage] = await db
       .collection("aiMetrics")
       .aggregate(
@@ -518,6 +540,9 @@ export async function tracker(
             $group: {
               _id: null,
               attempts: { $sum: 1 },
+              meanMs: { $avg: "$ms" },
+              estimatedUsd: { $sum: "$usd" },
+              priced: { $sum: { $cond: [{ $isNumber: "$usd" }, 1, 0] } },
               failures: { $sum: { $cond: [{ $eq: ["$status", "OK"] }, 0, 1] } },
               tokens: { $sum: { $add: ["$inputTokens", "$outputTokens"] } },
               metered: {
@@ -546,7 +571,20 @@ export async function tracker(
       listings: listing?.count ?? 0,
       latest: listing?.latest ?? null,
       queues,
-      usage: usage ?? { attempts: 0, failures: 0, tokens: 0, metered: 0 },
+      depths,
+      http: res.app.locals.counters,
+      usage: usage
+        ? { ...usage, failureRate: usage.failures / usage.attempts }
+        : {
+            attempts: 0,
+            failures: 0,
+            tokens: 0,
+            metered: 0,
+            failureRate: null,
+            meanMs: null,
+            estimatedUsd: 0,
+            priced: 0,
+          },
     });
   });
 }

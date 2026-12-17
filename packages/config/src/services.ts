@@ -17,7 +17,12 @@ export function services(config: Config, log: Logger) {
   redis.on("error", () => log.warn("Redis connection error"));
   let closing = false;
   let pending: Promise<boolean> | undefined;
+  let reconnectAt = 0;
   async function ping() {
+    if (!closing && redis.status === "end" && Date.now() >= reconnectAt) {
+      reconnectAt = Date.now() + 30000;
+      void redis.connect().catch(() => log.warn("Redis reconnect failed"));
+    }
     if (
       closing ||
       mongo.readyState !== 1 ||
