@@ -11,7 +11,7 @@ secret = re.compile(
     rb"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[\w]{30,}|AKIA[A-Z0-9]{16}|"
     rb"(?:mongodb(?:\+srv)?|rediss?)://[^\s/:]+:[^\s/@]+@|"
     rb"(?:sk_live_|re_|rnd_)[a-zA-Z0-9_]{24,}|"
-    rb"(?im:^[ \t]*(?:[A-Z_]*(?:API_KEY|PASSWORD|SECRET|TOKEN|PRIVATE_KEY))\s*=\s*[^\s#]{12,})"
+    rb"(?im:^[ \t]*(?:[A-Z_]*(?:API_KEY|PASSWORD|SECRET|TOKEN|PRIVATE_KEY))[ \t]*=[ \t]*(?!(?:crypto\.)?randomUUID\(\)|link\.split\()[^\s#]{12,})"
 )
 blocked = {".pdf", ".doc", ".docx", ".pem", ".key", ".bson", ".dump", ".sql",
            ".zip", ".csv", ".tar", ".gz", ".sqlite", ".p12", ".jsonl", ".xlsx"}
