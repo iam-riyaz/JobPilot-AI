@@ -1,0 +1,29 @@
+[
+  {
+    "strategy": "keyword",
+    "n": 10,
+    "k": 3,
+    "precision": 0.4333333333333333,
+    "recall": 0.75,
+    "mrr": 0.8,
+    "meanMs": 6.853514600000108
+  },
+  {
+    "strategy": "keyword",
+    "n": 10,
+    "k": 3,
+    "precision": 0.4333333333333333,
+    "recall": 0.75,
+    "mrr": 0.8,
+    "meanMs": 27.329727300000194
+  },
+  {
+    "strategy": "keyword",
+    "n": 10,
+    "k": 3,
+    "precision": 0.4333333333333333,
+    "recall": 0.75,
+    "mrr": 0.8,
+    "meanMs": 14.31389679999993
+  }
+]

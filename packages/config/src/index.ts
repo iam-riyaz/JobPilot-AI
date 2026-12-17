@@ -1,0 +1,93 @@
+import { z } from "zod";
+import { existsSync } from "node:fs";
+import { pino } from "pino";
+export * from "./services.js";
+const integer = (min: number, max: number, fallback: number) =>
+  z.coerce.number().int().min(min).max(max).default(fallback);
+export const environment = z
+  .object({
+    NODE_ENV: z
+      .enum(["production", "development", "test"])
+      .default("development"),
+    HOST: z.string().min(1).default("127.0.0.1"),
+    PORT: integer(1, 65535, 3000),
+    LOG_LEVEL: z
+      .enum(["debug", "info", "warn", "error", "fatal", "silent"])
+      .default("info"),
+    MONGO_URL: z.url({ protocol: /^mongodb(\+srv)?$/ }),
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    REQUEST_TIMEOUT_MS: integer(1000, 60000, 10000),
+    BODY_LIMIT_BYTES: integer(1024, 1048576, 65536),
+  })
+  .refine(
+    (c) =>
+      c.NODE_ENV !== "production" ||
+      (c.REDIS_URL.startsWith("rediss://") &&
+        c.MONGO_URL.startsWith("mongodb+srv://") &&
+        !/[?&](tls|ssl)=false/i.test(c.MONGO_URL)),
+    "Production requires Atlas SRV and Redis TLS",
+  );
+export type Config = z.output<typeof environment>;
+export function loadConfig() {
+  if (process.env.NODE_ENV !== "production" && existsSync(".env"))
+    process.loadEnvFile();
+  const result = environment.safeParse(process.env);
+  if (!result.success)
+    throw Error(
+      "Invalid configuration: " +
+        result.error.issues
+          .map((i) => i.path.join(".") || "TLS policy")
+          .join(", "),
+    );
+  return result.data;
+}
+const sensitive = [
+  "authorization",
+  "cookie",
+  '["set-cookie"]',
+  "password",
+  "token",
+  "accessToken",
+  "refreshToken",
+  "apiKey",
+  "secret",
+  "MONGO_URL",
+  "REDIS_URL",
+  "body",
+  "email",
+  "prompt",
+  "resume",
+];
+export function logger(
+  level: Config["LOG_LEVEL"],
+  stream: NodeJS.WritableStream = process.stdout,
+) {
+  return pino(
+    {
+      level,
+      redact: {
+        paths: sensitive.flatMap((k) =>
+          ["", "*.", "*.*."].map(
+            (prefix) => prefix.replace(/\.$/, k.startsWith("[") ? "" : ".") + k,
+          ),
+        ),
+        remove: true,
+      },
+    },
+    stream,
+  );
+}
+export function onShutdown(close: () => Promise<void>) {
+  let draining = false;
+  function stop() {
+    if (draining) return;
+    draining = true;
+    const timer = setTimeout(() => process.exit(1), 15000);
+    timer.unref();
+    void close().catch(() => {
+      process.exitCode = 1;
+    });
+  }
+  process.on("SIGTERM", stop);
+  process.on("SIGINT", stop);
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "composite": true, "rootDir": "src", "outDir": "dist" },
+  "include": ["src", "vite.config.ts"],
+  "references": [
+    { "path": "../../packages/ai" },
+    { "path": "../../packages/config" },
+    { "path": "../../packages/contracts" }
+  ]
+}

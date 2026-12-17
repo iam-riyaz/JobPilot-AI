@@ -1,0 +1,62 @@
+{
+  "name": "discovery_v1",
+  "type": "vectorSearch",
+  "definition": {
+    "fields": [
+      {
+        "type": "vector",
+        "path": "vector",
+        "numDimensions": 768,
+        "similarity": "cosine"
+      },
+      {
+        "type": "filter",
+        "path": "_id"
+      },
+      {
+        "type": "filter",
+        "path": "owner"
+      },
+      {
+        "type": "filter",
+        "path": "kind"
+      },
+      {
+        "type": "filter",
+        "path": "parent"
+      },
+      {
+        "type": "filter",
+        "path": "version"
+      },
+      {
+        "type": "filter",
+        "path": "status"
+      },
+      {
+        "type": "filter",
+        "path": "until"
+      },
+      {
+        "type": "filter",
+        "path": "saved"
+      },
+      {
+        "type": "filter",
+        "path": "place"
+      },
+      {
+        "type": "filter",
+        "path": "job.mode"
+      },
+      {
+        "type": "filter",
+        "path": "job.employment"
+      },
+      {
+        "type": "filter",
+        "path": "job.years"
+      }
+    ]
+  }
+}

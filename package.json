@@ -1,0 +1,53 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "jobpilot",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.12 <25"
+  },
+  "scripts": {
+    "dev": "pnpm build:server && concurrently -k 'tsc -b -w' 'node --watch apps/api/dist/main.js' 'node --watch apps/worker/dist/main.js' 'pnpm --filter @jobpilot/web dev'",
+    "build:server": "tsc -b",
+    "build": "pnpm build:server && pnpm --filter @jobpilot/web build",
+    "start": "concurrently -k 'pnpm start:api' 'pnpm start:worker'",
+    "start:api": "node apps/api/dist/main.js",
+    "start:worker": "node apps/worker/dist/main.js",
+    "typecheck": "tsc -b && tsc -p tests && tsc -p apps/web",
+    "lint": "pnpm build:server && eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm build:server && vitest run tests/foundation.test.ts",
+    "test:design": "node tests/design.ts",
+    "test:ai": "pnpm build:server && node --test tests/ai.test.ts",
+    "test:resumes": "pnpm build:server && node --test tests/resumes.test.ts",
+    "test:discovery": "pnpm build:server && node --test tests/discovery.ts",
+    "setup:check": "pnpm build:server && node apps/api/dist/check.js template && node --test tests/setup.ts",
+    "setup:production": "pnpm build:server && node apps/api/dist/check.js production",
+    "atlas:verify": "pnpm build:server && node apps/api/dist/atlas.js verify",
+    "test:providers": "pnpm build:server && node apps/api/dist/check.js evaluation && AI_LIVE_TEST=1 node --test tests/ai.test.ts && LIVE_DISCOVERY=1 node --test tests/discovery.ts",
+    "atlas:index": "pnpm build:server && node apps/api/dist/atlas.js",
+    "test:match": "pnpm build:server && node --test tests/match.ts",
+    "test:auth": "pnpm build && node --test tests/auth.test.ts",
+    "test:e2e": "pnpm build && node --test tests/live.test.ts",
+    "hooks": "git config --local core.hooksPath .githooks",
+    "deps:up": "docker compose up -d --wait",
+    "deps:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "7.2.1",
+    "axe-core": "^4.14.1",
+    "concurrently": "10.1.0",
+    "eslint": "^10.0.0",
+    "fflate": "^0.8.4",
+    "pdf-lib": "^1.17.1",
+    "pino": "10.4.0",
+    "playwright": "^1.58.0",
+    "prettier": "3.10.3",
+    "supertest": "7.3.2",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

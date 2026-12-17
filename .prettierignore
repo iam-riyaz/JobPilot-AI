@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env*
+!.env.example
+coverage/
+work/
+output/
+scratch/
+/shared/
+library-files/
+*.log
+pnpm-lock.yaml

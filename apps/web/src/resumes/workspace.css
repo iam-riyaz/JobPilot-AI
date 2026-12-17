@@ -1,0 +1,93 @@
+.resumes {
+  padding: 40px 0 64px;
+}
+.resume-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.resume-columns > section:first-child {
+  position: sticky;
+  top: 16px;
+}
+.resume-list {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 5px;
+}
+.resume-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  text-align: left;
+  flex: 0 0 225px;
+}
+.resume-list small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.source {
+  max-height: 65vh;
+  overflow: auto;
+}
+.source button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 5px;
+}
+.source small {
+  min-width: 23px;
+  color: var(--muted);
+}
+.resumes button[aria-pressed="true"],
+.modal button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.claim-group {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.claim-group h3 {
+  text-transform: capitalize;
+}
+.claim-group textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+.consent {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+.consent input {
+  min-width: 18px;
+  min-height: 18px;
+}
+.resumes summary {
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .resume-columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .resume-columns > section {
+    width: 100%;
+  }
+  .resume-columns > section:first-child {
+    position: static;
+  }
+  .source {
+    max-height: 40vh;
+  }
+}

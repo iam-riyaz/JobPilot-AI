@@ -1,0 +1,209 @@
+.track {
+  padding-block: 25px 60px;
+  overflow-wrap: anywhere;
+}
+.track nav,
+.track .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.track nav {
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.track nav a {
+  color: var(--muted);
+  font-weight: 550;
+}
+.track nav .active,
+.track .panel a:not(.btn),
+.track dialog a {
+  color: var(--blue);
+}
+.track .tools {
+  margin-block: 24px 10px;
+}
+.track input:not([type="checkbox"]),
+.track select,
+.track textarea {
+  background: var(--surface);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  max-width: 100%;
+}
+.track input[type="search"] {
+  flex: 1 1 205px;
+}
+.track [aria-pressed="true"],
+.track .follow {
+  background: var(--tint);
+  color: var(--blue);
+}
+.track .follow {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 8px;
+}
+.track .lanes,
+.track .table-scroll {
+  overflow: auto;
+  margin-top: 16px;
+  max-height: 75vh;
+}
+.track .lanes {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding-bottom: 16px;
+  scroll-snap-type: x proximity;
+}
+.lanes > section {
+  flex: 0 0 min(255px, 88%);
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+  min-height: 310px;
+  scroll-snap-align: start;
+}
+.lanes h2 {
+  font-size: 14px;
+  padding: 5px 3px 12px;
+}
+.lanes article {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 9px;
+  padding: 15px;
+  margin-bottom: 10px;
+  cursor: grab;
+}
+.track .title {
+  text-align: left;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.track .title span,
+.lanes article p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.track .title:hover,
+.lanes article .late {
+  color: var(--blue);
+}
+.lanes article select {
+  width: 100%;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.track table {
+  width: 100%;
+  min-width: 820px;
+  background: var(--surface);
+  border-collapse: collapse;
+}
+.track th,
+.track td {
+  border-bottom: 1px solid var(--line);
+  padding: 13px;
+  text-align: left;
+  max-width: 230px;
+}
+.track dialog {
+  margin: auto;
+  width: min(630px, 95vw);
+  max-height: 90dvh;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+}
+.track dialog::backdrop {
+  background: #09122470;
+}
+.track .form-grid,
+.track .insights,
+.track .totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 22px;
+}
+.track .full {
+  grid-column: 1/-1;
+}
+.track label {
+  font-weight: 500;
+  display: block;
+}
+.track label input:not([type="checkbox"]),
+.track label select,
+.track textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.track summary {
+  cursor: pointer;
+}
+.track .panel {
+  padding: 20px;
+}
+.track .totals {
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+}
+.track .totals strong {
+  font-size: 23px;
+  font-weight: 600;
+}
+.track .panel p,
+.track dialog p,
+.lanes article p {
+  margin-block: 9px;
+}
+.statline {
+  display: grid;
+  grid-template-columns: 110px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.statline > div {
+  background: var(--soft);
+}
+.statline > div > div {
+  height: 7px;
+  background: var(--blue);
+  border-radius: 2px;
+}
+@media (max-width: 680px) {
+  .track .insights,
+  .track .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .track .totals {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .track .panel,
+  .track dialog {
+    padding: 15px;
+  }
+  .track nav {
+    gap: 12px;
+  }
+  .track .tools > * {
+    flex: auto;
+  }
+}

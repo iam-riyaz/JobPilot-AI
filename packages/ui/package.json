@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@jobpilot/ui",
+  "exports": "./dist/index.js",
+  "dependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4"
+  }
+}

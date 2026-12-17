@@ -1,0 +1,97 @@
+.analysis {
+  max-width: 960px;
+  padding-block: 36px 70px;
+  overflow-wrap: anywhere;
+}
+.analysis .panel {
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.analysis p {
+  margin-block: 8px;
+}
+.analysis select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px;
+  max-width: 100%;
+  background: var(--surface);
+}
+.analysis summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.analysis small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.analysis a {
+  color: var(--blue);
+}
+.overview,
+.requirement,
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 22px;
+}
+.estimate {
+  display: block;
+  font-size: 38px;
+  margin-block: 12px;
+  letter-spacing: -0.05em;
+}
+.category + .category {
+  margin-top: 14px;
+}
+.rail {
+  height: 5px;
+  background: var(--soft);
+  margin-block: 6px;
+}
+.rail div {
+  height: 100%;
+  background: var(--blue);
+}
+.requirement,
+.source-row {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  margin-top: 8px;
+}
+.source-row {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  cursor: pointer;
+}
+.source-row input {
+  flex-shrink: 0;
+}
+.analysis .positive {
+  color: var(--green);
+}
+.comparison {
+  grid-template-columns: 1fr 1fr;
+  margin-block: 20px;
+}
+.analysis pre {
+  white-space: pre-wrap;
+  font: inherit;
+  max-height: 375px;
+  overflow: auto;
+  padding: 16px;
+  background: var(--soft);
+  margin-block: 12px;
+}
+@media (max-width: 680px) {
+  .overview,
+  .requirement,
+  .comparison {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .analysis .panel {
+    padding: 16px;
+  }
+}

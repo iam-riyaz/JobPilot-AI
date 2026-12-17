@@ -1,0 +1,94 @@
+.jobs {
+  padding-block: 36px 80px;
+  overflow-wrap: anywhere;
+}
+.jobs h1 {
+  margin-top: 16px;
+}
+.jobs .panel {
+  padding: 20px;
+  margin-top: 16px;
+}
+.jobs input:not([type="checkbox"]),
+.jobs textarea,
+.jobs select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+}
+.jobs label {
+  font-weight: 500;
+  font-size: 13px;
+}
+.jobs label > *:not([type="checkbox"]),
+.jobs textarea {
+  display: block;
+  width: 100%;
+  margin: 5px 0 10px;
+}
+.job-fields,
+.job-layout {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.job-layout {
+  grid-template-columns: minmax(0, 1fr) 305px;
+  gap: 28px;
+  margin-top: 26px;
+}
+.job-layout aside {
+  grid-column: 2;
+  grid-row: 1;
+}
+.jobs aside .panel:first-child {
+  margin-top: 0;
+}
+.jobs aside .job-fields {
+  grid-template-columns: 1fr 1fr;
+}
+.jobs summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.jobs details[open] summary,
+.jobs article p {
+  margin-bottom: 10px;
+}
+.jobs .link,
+.jobs a {
+  color: var(--blue);
+  font-weight: 550;
+}
+.jobs p {
+  margin-top: 8px;
+}
+.jobs small {
+  color: var(--muted);
+}
+.jobs .reason {
+  color: var(--blue);
+  font-size: 13px;
+}
+.jobs aside button,
+.jobs blockquote {
+  margin-top: 12px;
+}
+@media (max-width: 820px) {
+  .job-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .job-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .jobs .panel {
+    padding: 14px;
+  }
+  .jobs .between {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}

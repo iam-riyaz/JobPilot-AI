@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@jobpilot/ai",
+  "exports": "./dist/index.js",
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "@jobpilot/config": "workspace:*",
+    "@jobpilot/contracts": "workspace:*",
+    "bullmq": "^6.7.14",
+    "zod": "4.6.7"
+  }
+}

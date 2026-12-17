@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@jobpilot/worker",
+  "dependencies": {
+    "@jobpilot/ai": "workspace:*",
+    "@jobpilot/config": "workspace:*",
+    "@jobpilot/contracts": "workspace:*",
+    "bullmq": "^6.7.14",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438",
+    "saxes": "^6.0.0",
+    "zod": "4.6.7"
+  }
+}
