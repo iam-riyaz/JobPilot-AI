@@ -21,6 +21,8 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build:demo
+      - run: node tests/portfolio.ts
       - run: pnpm deps:up
       - run: node --test tests/recovery.ts
       - run: AI_QUEUE_TEST=1 pnpm test:ai
