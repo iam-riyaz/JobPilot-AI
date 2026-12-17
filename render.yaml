@@ -1,0 +1,90 @@
+services:
+  - type: web
+    name: jobpilot-api
+    runtime: node
+    region: oregon
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build:server
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: NODE_ENV
+        value: "production"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: REQUEST_TIMEOUT_MS
+        value: "50000"
+      - key: AI_ENABLED
+        value: "false"
+      - key: DISCOVERY_AI
+        value: "false"
+      - key: AI_MONTHLY_CALLS
+        value: "0"
+      - key: AI_CONCURRENCY
+        value: "1"
+      - key: AI_TIMEOUT_MS
+        value: "15000"
+      - key: MONGO_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+  - type: worker
+    name: jobpilot-worker
+    runtime: node
+    region: oregon
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build:server
+    startCommand: node apps/worker/dist/main.js
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: NODE_ENV
+        value: "production"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: REQUEST_TIMEOUT_MS
+        value: "50000"
+      - key: AI_ENABLED
+        value: "false"
+      - key: DISCOVERY_AI
+        value: "false"
+      - key: AI_MONTHLY_CALLS
+        value: "0"
+      - key: AI_CONCURRENCY
+        value: "1"
+      - key: AI_TIMEOUT_MS
+        value: "15000"
+      - key: MONGO_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false

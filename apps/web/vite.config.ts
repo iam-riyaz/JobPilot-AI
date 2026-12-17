@@ -13,7 +13,18 @@ export default defineConfig(({ mode }) => {
   )
     throw Error("Invalid API origin");
   return {
-    plugins: [react(), tailwind()],
+    plugins: [
+      react(),
+      tailwind(),
+      mode === "portfolio" && {
+        name: "portfolio-entry",
+        transformIndexHtml: {
+          order: "pre",
+          handler: (html: string) =>
+            html.replace("/src/main.tsx", "/src/portfolio.tsx"),
+        },
+      },
+    ],
     server: { proxy: { "/api": url.origin } },
   };
 });

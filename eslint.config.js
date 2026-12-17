@@ -4,6 +4,7 @@ export default [
   {
     ignores: [
       "**/dist/**",
+      "**/dist-demo/**",
       "work/**",
       "output/**",
       "scratch/**",

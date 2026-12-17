@@ -10,3 +10,13 @@ scratch/
 /shared/
 library-files/
 *.log
+
+dist-demo/
+.vercel/
+*.pem
+*.key
+*.dump
+*.bson
+*.pdf
+*.docx
+vercel.full.local.json

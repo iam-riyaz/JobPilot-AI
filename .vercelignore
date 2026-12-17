@@ -1,0 +1,15 @@
+.git
+.env*
+**/.env*
+**/node_modules
+**/dist
+**/dist-demo
+work
+output
+scratch
+library-files
+shared
+*.log
+*.pdf
+*.docx
+vercel.full.local.json

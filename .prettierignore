@@ -11,3 +11,6 @@ scratch/
 library-files/
 *.log
 pnpm-lock.yaml
+
+dist-demo/
+vercel.full.local.json

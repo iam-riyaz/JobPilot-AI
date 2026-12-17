@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm build:server && concurrently -k 'tsc -b -w' 'node --watch apps/api/dist/main.js' 'node --watch apps/worker/dist/main.js' 'pnpm --filter @jobpilot/web dev'",
     "build:server": "tsc -b",
+    "build:demo": "pnpm build:server && pnpm --filter @jobpilot/web exec vite build --mode portfolio --outDir dist-demo",
     "build": "pnpm build:server && pnpm --filter @jobpilot/web build",
     "start": "concurrently -k 'pnpm start:api' 'pnpm start:worker'",
     "start:api": "node apps/api/dist/main.js",
