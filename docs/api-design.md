@@ -1,5 +1,22 @@
 # REST boundary
 
+## Current route map
+
+All paths below use /api/v1. Use the exact configured browser Origin, the session cookie and X-JobPilot set to 1 on writes. Errors use error.code, error.message and meta.requestId. Read the matching contract in packages/contracts/src before sending a write.
+
+| Scope                             | Methods and routes                                                                                                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity                          | GET /auth/options, /auth/google, /auth/google/callback and /me. POST /auth/register, /auth/complete, /auth/login, /auth/forgot and /sessions/rotate. DELETE /sessions/:id and /me. |
+| [Resumes](resume-intelligence.md) | GET or POST /resumes. GET or DELETE /resumes/:id. GET /resumes/:id/profile. POST /resumes/:id/{review,cancel,retry}.                                                               |
+| [Discovery](discovery.md)         | GET /jobs. POST /jobs/search, /jobs/import, /jobs/index, /jobs/ask and /jobs/:id/save. DELETE /jobs/:id.                                                                           |
+| [Analysis](compatibility.md)      | POST /match/:job/:resume/{open,assist,score,save}.                                                                                                                                 |
+| [Applications](tracker.md)        | GET /tracker, /tracker/options and /analytics. POST or DELETE /tracker/:id. GET or POST /settings. GET /settings/export.                                                           |
+| Operations                        | Admin GET /admin/audit and /admin/operations. Public GET /health/live, /health/ready and /openapi.json. OpenAPI coverage is limited to operational endpoints.                      |
+
+## Original design proposal
+
+The following planning table includes future routes. Use the current map above for integrations.
+
 Same-origin /api/v1. JSON responses use {data, meta:{requestId,nextCursor?}} or {error:{code,message,fields?},meta:{requestId}}. Redirects, binary transfers and empty 204 responses are exceptions. Return X-Request-ID throughout. Reject unknown fields, unexpected media, oversized input and invalid identifiers. Use scoped opaque cursors with stable _id tie-breaker, default 20 and maximum 50. Private responses use no-store.
 
 | Routes relative to prefix                                 | Behavior                                                                                                             |

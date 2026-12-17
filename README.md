@@ -1,6 +1,45 @@
 # JobPilot AI
 
-The responsive UI includes a public site, an interactive sample workspace at /demo and live service readiness at /status. See the [design system and review guide](docs/design-system.md). No job data, identity provider, AI credentials or user accounts are required.
+[GitHub repository](https://github.com/iam-riyaz/JobPilot-AI) · [Architecture](docs/architecture.md) · [HTTP routes](docs/api-design.md) · [Test evidence](docs/testing-report.md) · [Deployment](docs/deployment.md) · [MIT](LICENSE)
+
+JobPilot connects resume evidence to job discovery, application drafts and a revisioned application tracker. A candidate can check which source lines support a suggestion, review an edit and undo a saved version. The compatibility estimate comes from a [versioned scoring rubric](docs/compatibility.md). Employers use different criteria.
+
+**Portfolio preview** — The screenshots below show synthetic records. Run `pnpm build:demo` and `pnpm --filter @jobpilot/web exec vite preview --outDir dist-demo` after installing dependencies. Open the printed local URL. This build has no account routes or AI backend. Its samples reset on reload. The full service still needs live provider and deployment verification.
+
+![Dashboard with synthetic applications, activity and upcoming tasks](docs/screenshots/demo.png)
+
+| Explore example roles                                      | Review application stages                                         |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Synthetic job discovery](docs/screenshots/demo-jobs.png) | ![Synthetic application table](docs/screenshots/demo-tracker.png) |
+
+## System design
+
+```mermaid
+flowchart LR
+  Demo["Vercel · static demo"] --> Samples["In-memory synthetic data"]
+  Web["Full React app · separate project"] -->|same-origin HTTPS| API["Express API"]
+  API --> DB[("Atlas · records and vector index")]
+  API --> Cache[("Redis · limits and BullMQ")]
+  Cache --> Worker["Node worker"]
+  Worker --> DB
+  API --> Files[("Private R2 originals")]
+  Worker --> Files
+  API -->|authorized retrieval| AI["Gemini provider"]
+  Worker -->|consented extraction| AI
+```
+
+React, TypeScript, Vite, Tailwind, shared UI primitives, TanStack Query and Zustand power the frontend. Node, Express, Zod, Mongoose and Pino form the API. BullMQ workers share validated contracts and the Google Gen AI SDK adapter.
+
+- [Resume pipeline](docs/resume-intelligence.md) handles PDF, DOCX and paste, evidence review, cancellation and versions.
+- [Semantic discovery](docs/discovery.md) combines keyword rank and cosine retrieval through reciprocal rank fusion. Owner filters apply before private vector retrieval. Search relevance and compatibility are separate.
+- [AI design](docs/ai-architecture.md) and [runtime guardrails](docs/ai-runtime.md) describe consent, prompt boundaries, claim validation, quotas and residual injection risk.
+- [Tracking and analytics](docs/tracker.md) covers optimistic updates, conflict handling, keyboard alternatives and real-record metrics.
+
+## Measurements and limits
+
+[Local baseline](docs/performance-report.md) with 250 owned records and 100 sequential measured requests per endpoint — tracker p50/p95 **43.91/101.58 ms**, analytics **39.01/100.27 ms**. Ten synthetic keyword queries produced MRR@3 **0.80**. These measurements predate the production R2 adapter. Live vector latency, AI quality and hosted capacity remain unmeasured.
+
+Review the [security findings](docs/security-review.md), [configuration template](.env.example), [activation steps](docs/activation.md) and [operations runbook](docs/operations-runbook.md). Hosted OAuth, mail, storage, restore and live model access require independent validation. Demo screens illustrate the product and do not measure a real user's outcomes.
 
 ## Local development
 
@@ -32,13 +71,13 @@ For browser tests start Compose, then run pnpm exec playwright install --with-de
 
 ## Runtime
 
-Serve apps/web/dist behind a static HTTPS host with /api forwarded to Express. The start command runs backend processes only. Inject NODE_ENV=production, a TLS-enabled Atlas SRV URI and a rediss URI through the runtime secret manager. Never ship a local .env. Set HOST appropriately for container networking.
+Serve apps/web/dist behind a static HTTPS host with /api forwarded to Express. The start command runs backend processes only. Inject NODE_ENV=production, a TLS-enabled Atlas SRV URI and a rediss URI and private R2 settings through the runtime secret manager. Never ship a local .env. Set HOST appropriately for container networking.
 
 - [Liveness](http://127.0.0.1:3000/api/v1/health/live) checks the process.
 - [Readiness](http://127.0.0.1:3000/api/v1/health/ready) checks both dependencies with bounded pings. Concurrent probes share in-flight work.
-- [OpenAPI](http://127.0.0.1:3000/api/v1/openapi.json) documents shipped routes.
+- [OpenAPI](http://127.0.0.1:3000/api/v1/openapi.json) documents the public health routes.
 
-Startup failure exits nonzero. Run each service under a supervisor with restart backoff. After Redis retry exhaustion restart the API process. SIGTERM and SIGINT stop HTTP intake and close clients with a 15-second hard limit. Logs contain structured request metadata. Never log raw request objects, URLs, exception strings or arbitrary user input. Field redaction is defense in depth.
+Startup failure exits nonzero. Run each service under a supervisor with restart backoff. Readiness probes retry exhausted Redis connections on a cooldown. SIGTERM and SIGINT stop HTTP intake and close clients with a 15-second hard limit. Logs contain structured request metadata. Never log raw request objects, URLs, exception strings or arbitrary user input. Field redaction is defense in depth.
 
 See the [architecture](docs/architecture.md), [runtime decisions](docs/decisions/002-foundation.md), [HTTP specification](docs/api-design.md) and [roadmap](docs/implementation-roadmap.md). Product features in planning documents remain future work.
 

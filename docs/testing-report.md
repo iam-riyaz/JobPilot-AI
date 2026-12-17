@@ -36,3 +36,7 @@ The live Gemini and Atlas comparisons are skipped without credentials. Run `pnpm
 ## Run accounting
 
 Across the final suite-level runs, 34 Node cases and 9 Vitest cases passed. Two live cases were skipped. The design sweep ran separately with Chromium 156.0.8078.79. Initial concurrent preview runs conflicted over the Vite lock. The process test passed with exclusive preview access. A login wait timed out under concurrent load. The test now waits explicitly for account navigation and the entire auth file passed on rerun. Vitest previously discovered an unrelated packaging copy under work. The root test command now scopes discovery to tests. The final serial Node run completed in 74.97 seconds with 34 passes, two skips and zero failures. The production build, type checks, scoped Vitest run, lint, formatting and offline configuration template check passed locally. The updated hosted CI workflow has not run.
+
+## Portfolio release check
+
+The storage revision passed 34 Node checks with two live skips, nine Vitest checks and a separate Chromium portfolio test. The latter loads the built static files under the configured headers and rejects fetch, XHR and unexpected origins. MongoDB and BullMQ are real local services. The ownership test uses an in-memory object adapter and verifies upload, authenticated download and eventual deletion. No cloud storage request was made. Run pnpm build:demo followed by node tests/portfolio.ts.

@@ -1,0 +1,7 @@
+# ADR 007 · Portfolio and private storage
+
+Use a separate static entry and deployment for the portfolio. A shared origin would expose account cookies and chargeable routes to the demo. The separate bundle costs an extra build but allows a deny-all connection policy. No production secrets belong in either frontend.
+
+This supersedes the production storage choice in ADR 003. Local development keeps transactional MongoDB originals. In production, the API creates a delayed MongoDB cleanup record before uploading to a private R2 key derived from a server UUID. The transaction publishing the owner-scoped resume cancels that record. If it fails, cleanup becomes eligible after one hour. Worker and download reads check SHA-256. Deletion commits the tombstone and removes the authorized record in one transaction. The worker polls every two seconds and retries failed physical purges after a minute. Monitor originalCleanup backlog and storage credentials. Reconcile failed purges before decommissioning a worker. Never reuse a bucket across environments.
+
+Trade-offs include eventual physical deletion, additional network I/O and dependence on worker availability. Existing inline records retain their read path. Migrate them separately before an existing production database is attached. A private bucket and signature checks do not replace malware scanning. Live R2 and disaster recovery tests remain release gates.

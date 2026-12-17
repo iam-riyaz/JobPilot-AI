@@ -12,6 +12,7 @@ Use the hosting platform’s secret manager. Keep credentials out of chat, repos
 
 | Purpose            | Required configuration                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production storage | Both services need R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY for a private bucket.                                      |
 | Production API     | NODE_ENV=production, PUBLIC_ORIGIN as an HTTPS origin without a trailing slash, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, RESEND_API_KEY, MAIL_FROM |
 | Runtime data       | MONGO_URL using a named Atlas SRV database and REDIS_URL using rediss with certificate verification. API and worker share these services.         |
 | Background AI      | AI_ENABLED=true on the worker, GEMINI_API_KEY, explicit AI_GENERATION_MODEL for generation. Leave the model unset for embeddings alone.           |

@@ -17,3 +17,7 @@
 ## Release gates
 
 Verify edge HSTS and CSP on HTML and API errors, secure cookies in a real browser, allowed and disallowed origins, session revocation, OAuth state and rate limiting behind the actual proxy. Run isolated live retrieval isolation tests, review deletion against backups, scan built images, verify restore and alert delivery, and exercise malformed documents inside the production sandbox. Treat failures of tenant isolation, transport verification or credential handling as release blockers. No deployment approval is implied.
+
+## Portfolio release changes
+
+The updated lockfile audit returned zero advisories across 497 dependencies. The history scan in .github/scan.py checks reachable commits and file types, including personal document formats. It cannot recognize arbitrary personal information. Review images and new data fixtures separately. Production object deletion now requires a working cleanup worker. See [ADR 007](decisions/007-release.md).

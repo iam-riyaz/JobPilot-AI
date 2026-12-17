@@ -23,7 +23,7 @@ Each provider operation shares the per-user monthly attempt counter. Normally a 
 - DOCX inspection limits declared expansion to 20 million bytes, 500 entries and 4 million bytes of main XML. Reject embedded file paths, macro projects and XML document types. Only main document paragraphs are parsed. Headers, footers, images and complex layouts may lose information.
 - A separate Node process with restricted filesystem permissions, empty environment, 160 MiB V8 old-space limit and 15-second deadline handles parsing. This is not a hardened OS sandbox or malware scan. Enforce container memory and network restrictions and add malware quarantine before broad public uploads.
 - Very little readable text prompts OCR or paste instructions. Mixed image and text pages may still omit material. Password-protected and malformed files may require a fresh export.
-- Deleting one version removes original bytes, normalized text, vector, extracted profile and review history in one owner-filtered deletion. Delete each version to remove a family, or erase the account. Jobs cannot recreate removed records. Retention of backups, provider records and minimized usage telemetry follows separate policies.
+- Deleting a version removes its access and extracted data transactionally. Production original bytes are purged asynchronously. See [ADR 007](decisions/007-release.md).
 
 ## API under /api/v1
 
