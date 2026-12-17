@@ -1,3 +1,4 @@
+import { originals, r2 } from "./storage.js";
 import { createConnection } from "mongoose";
 import { Redis } from "ioredis";
 import type { Logger } from "pino";
@@ -5,6 +6,10 @@ import type { Config } from "./index.js";
 
 export function services(config: Config, log: Logger) {
   const mongo = createConnection();
+  const storage = originals(
+    mongo,
+    config.NODE_ENV === "production" ? r2(process.env) : undefined,
+  );
   const redis = new Redis(config.REDIS_URL, {
     lazyConnect: true,
     enableOfflineQueue: false,
@@ -42,6 +47,7 @@ export function services(config: Config, log: Logger) {
   }
   return {
     mongo,
+    storage,
     redis,
     async connect() {
       await Promise.all([
@@ -54,6 +60,8 @@ export function services(config: Config, log: Logger) {
         }),
         redis.connect(),
       ]);
+      if (storage.enabled)
+        await mongo.db!.collection("originalCleanup").createIndex({ due: 1 });
     },
     ready() {
       pending ??= ping().finally(() => {

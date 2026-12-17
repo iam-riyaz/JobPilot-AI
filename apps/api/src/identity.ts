@@ -37,7 +37,7 @@ type Session = {
 };
 type Mail = (to: string, url: string) => Promise<void>;
 export async function identity(
-  { mongo, redis }: ReturnType<typeof services>,
+  { mongo, redis, storage }: ReturnType<typeof services>,
   env: NodeJS.ProcessEnv,
   deliver?: Mail,
 ): Promise<express.Router> {
@@ -100,6 +100,8 @@ export async function identity(
     ownerId: string;
     kind: string;
     bytes?: Buffer;
+    external?: boolean;
+    hash?: string;
     ext?: string;
     content?: string;
   }>("privateResources");
@@ -431,6 +433,7 @@ export async function identity(
         throw new AppError("INVALID");
       await tokens.deleteMany({ email: user.email }, options);
       await sessions.deleteMany({ ownerId: user._id }, options);
+      await storage.retire(user._id, tx);
       await resources.deleteMany({ ownerId: user._id }, options);
       await db
         .collection<{ _id: string }>("aiBudget")
@@ -505,6 +508,7 @@ export async function identity(
       await db
         .collection<User & { writes: number }>("users")
         .updateOne({ _id: ownerId }, { $inc: { writes: 1 } }, { session });
+      await storage.retire(ownerId, session, parent);
       if (
         !(
           await resumes.deleteOne(
@@ -625,6 +629,9 @@ export async function identity(
         resumes.findOne({ ownerId, hash }, { projection: { _id: 1 } });
       const old = await duplicate();
       if (old) return ok(res, { id: old._id, duplicate: true });
+      await storage.prepare(id, bytes).catch(() => {
+        throw new AppError("UNAVAILABLE");
+      });
       try {
         await mongo.transaction(async (session) => {
           if (
@@ -652,6 +659,7 @@ export async function identity(
             ))
           )
             throw new AppError("NOT_FOUND");
+          await storage.commit(id, session);
           await resumes.insertOne(
             {
               _id: id,
@@ -662,7 +670,7 @@ export async function identity(
               family: meta.family ?? id,
               run: randomUUID(),
               hash,
-              bytes,
+              ...(storage.enabled ? { external: true } : { bytes }),
               ext,
               consent: !!meta.consent,
               state: "pending",
@@ -694,11 +702,15 @@ export async function identity(
       { promoteBuffers: true },
     );
     if (!resource) throw new AppError("NOT_FOUND");
-    if (resource.bytes)
+    if (resource.bytes || resource.external)
       res
         .attachment(id + "." + resource.ext)
         .type("application/octet-stream")
-        .send(resource.bytes);
+        .send(
+          await storage.read(resource).catch(() => {
+            throw new AppError("UNAVAILABLE");
+          }),
+        );
     else ok(res, { id, content: resource.content });
   });
   return router;

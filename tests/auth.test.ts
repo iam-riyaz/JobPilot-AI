@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import request from "supertest";
 import {
   services,
+  originals,
   logger,
   environment,
 } from "../packages/config/dist/index.js";
@@ -21,6 +22,20 @@ await test("account lifecycle and tenant isolation", async (t) => {
   const log = logger("silent");
   const db = services(conf, log);
   await db.connect();
+  const stored = new Map<string, Buffer>();
+  db.storage = originals(db.mongo, {
+    async put(key, bytes) {
+      stored.set(key, bytes);
+    },
+    async get(key) {
+      const data = stored.get(key);
+      assert.ok(data);
+      return data;
+    },
+    async remove(key) {
+      stored.delete(key);
+    },
+  });
   t.after(async () => {
     await db.mongo.dropDatabase();
     await db.close();
@@ -112,7 +127,15 @@ await test("account lifecycle and tenant isolation", async (t) => {
       .send(Buffer.from(body));
   await upload("plain text").expect(415);
   const file = await upload("%PDF-1.7\n%%EOF").expect(200);
-  await get("/resumes/" + file.body.data.id).expect(200);
+  const original = await get("/resumes/" + file.body.data.id).expect(200);
+  assert.equal(original.body.toString(), "%PDF-1.7\n%%EOF");
+  assert.equal(stored.size, 1);
+  assert.equal(
+    await db.mongo
+      .db!.collection("privateResources")
+      .countDocuments({ bytes: { $exists: true } }),
+    0,
+  );
   await get("/resumes/" + file.body.data.id, b.cookie).expect(404);
   const model = "gemini-3.5-flash-lite";
   let calls = 0;
@@ -438,6 +461,8 @@ await test("account lifecycle and tenant isolation", async (t) => {
     await db.mongo.db!.collection("privateResources").countDocuments(),
     0,
   );
+  for (let i = 0; i < 10 && stored.size; i++) await db.storage.sweep();
+  assert.equal(stored.size, 0);
   await api
     .post(base + "/sessions/rotate")
     .set("Cookie", b.cookie)

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { existsSync } from "node:fs";
 import { pino } from "pino";
 export * from "./services.js";
+export * from "./storage.js";
 const integer = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
 export const atlasUrl = z
@@ -67,6 +68,9 @@ const sensitive = [
   "accessToken",
   "refreshToken",
   "apiKey",
+  "R2_ACCESS_KEY_ID",
+  "R2_SECRET_ACCESS_KEY",
+  "secretAccessKey",
   "GEMINI_API_KEY",
   "GOOGLE_CLIENT_SECRET",
   "RESEND_API_KEY",

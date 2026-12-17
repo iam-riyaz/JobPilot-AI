@@ -71,7 +71,8 @@ export async function resumeWorker(
       try {
         if (!(await users.findOne({ _id: owner }, { projection: { _id: 1 } })))
           throw Error("DENIED");
-        const lines = row.lines ?? (await extract(row.bytes, row.ext));
+        const lines =
+          row.lines ?? (await extract(await deps.storage.read(row), row.ext));
         if (
           !(
             await docs.updateOne(active, {
@@ -239,9 +240,22 @@ export async function resumeWorker(
       dispatching = false;
     }
   }
+  let cleaning = false;
+  const cleanup = setInterval(() => {
+    if (!cleaning) {
+      cleaning = true;
+      void deps.storage
+        .sweep()
+        .catch(report)
+        .finally(() => {
+          cleaning = false;
+        });
+    }
+  }, 2000);
   const timer = setInterval(() => void dispatch(), 1000);
   return async () => {
     clearInterval(timer);
+    clearInterval(cleanup);
     shutdown.abort();
     await worker.close();
     await queue.close();

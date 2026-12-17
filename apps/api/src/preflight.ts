@@ -1,5 +1,5 @@
 import { settings, approvedFeed } from "@jobpilot/ai";
-import { environment } from "@jobpilot/config";
+import { storageSettings, environment } from "@jobpilot/config";
 import { z } from "zod";
 
 import { atlasUrl } from "@jobpilot/config";
@@ -35,6 +35,7 @@ export function preflight(env: NodeJS.ProcessEnv, mode: string) {
     const flag = z.enum(["true", "false"]).optional();
     check(z.object({ AI_ENABLED: flag, DISCOVERY_AI: flag }));
     if (mode === "production") {
+      check(storageSettings);
       check(
         z.object({
           NODE_ENV: z.literal("production"),

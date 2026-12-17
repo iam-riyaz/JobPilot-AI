@@ -64,7 +64,8 @@ export type ResumeRecord = {
   family: string;
   created: Date;
   ext: string;
-  bytes: Uint8Array;
+  bytes?: Uint8Array;
+  external?: boolean;
   hash: string;
   consent: boolean;
   state: (typeof states)[number];
