@@ -1,6 +1,6 @@
 # JobPilot AI
 
-[GitHub repository](https://github.com/iam-riyaz/JobPilot-AI) · [Architecture](docs/architecture.md) · [HTTP routes](docs/api-design.md) · [Test evidence](docs/testing-report.md) · [Deployment](docs/deployment.md) · [MIT](LICENSE)
+[Open live demo](https://jobpilot-ai-demo.vercel.app/) · [GitHub repository](https://github.com/iam-riyaz/JobPilot-AI) · [Architecture](docs/architecture.md) · [HTTP routes](docs/api-design.md) · [Test evidence](docs/testing-report.md) · [Deployment](docs/deployment.md) · [MIT](LICENSE)
 
 JobPilot connects resume evidence to job discovery, application drafts and a revisioned application tracker. A candidate can check which source lines support a suggestion, review an edit and undo a saved version. The compatibility estimate comes from a [versioned scoring rubric](docs/compatibility.md). Employers use different criteria.
 

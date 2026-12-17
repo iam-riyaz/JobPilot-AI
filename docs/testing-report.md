@@ -40,3 +40,7 @@ Across the final suite-level runs, 34 Node cases and 9 Vitest cases passed. Two 
 ## Portfolio release check
 
 The storage revision passed 34 Node checks with two live skips, nine Vitest checks and a separate Chromium portfolio test. The latter loads the built static files under the configured headers and rejects fetch, XHR and unexpected origins. MongoDB and BullMQ are real local services. The ownership test uses an in-memory object adapter and verifies upload, authenticated download and eventual deletion. No cloud storage request was made. Run pnpm build:demo followed by node tests/portfolio.ts.
+
+## Public portfolio smoke check
+
+The [Vercel demo](https://jobpilot-ai-demo.vercel.app/) serves the static output built from 8ac8c8a. HTTPS requests to the root and /demo/tracker returned 200 with the expected index document. The root CSP specifies connect-src 'none'. Chromium loaded the landing page, dashboard, tracker and job discovery through their public URLs with zero cookies, API requests or HTTP errors observed. The browser used the environment's trusted proxy CA in a temporary profile. No production API or provider verification was performed. Deployment used prebuilt files without a Git integration. A Git push alone will not redeploy this project.
